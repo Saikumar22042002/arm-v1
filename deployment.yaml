@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arm-v1
+  labels:
+    app: arm-v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: arm-v1
+  template:
+    metadata:
+      labels:
+        app: arm-v1
+    spec:
+      containers:
+      - name: arm-v1
+        image: docker.io/${secrets.DOCKERHUB_USERNAME}/arm-v1:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
